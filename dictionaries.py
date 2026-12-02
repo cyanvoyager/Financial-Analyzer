@@ -11,6 +11,7 @@
 
 from datetime import datetime
 
+
 company1 = [
     {"date": "2026-02-27", "description": "Client A",
         "amount": 100000, "type": "revenue"},
@@ -19,7 +20,7 @@ company1 = [
         "amount": 30000, "type": "expenseses"},
     {"date": "2026-05-21", "description": "Client B",
         "amount": 75000, "type": "revenue"},
-    {"date": "2026-05-06", "description": "Electricity",
+    {"date": "2026-05-06", "description": " ",
         "amount": 12000, "type": "expense"},
     {"date": "19/4/2026", "description": "Parking fees",
         "amount": 4800, "type": "expense"},
@@ -43,23 +44,32 @@ company2 = [
         "amount": 18000, "type": "expense"},
 ]
 
+company3=[]
 
-# dictionary to access companies
 companies = {
     "company 1": company1,
     "company 2": company2,
+    "company1": company1,
+    "company2": company2,
+    "company3": company3,
+    "company 3": company3,
     "1": company1,
     "2": company2,
-
 }
+
+
+
 
 
 def validate_transaction(transactions):
     transaction_keys = ["date", "description", "amount", "type"]
     errors=[]
 
+#enumerate is used to count items
     for i, t in enumerate (transactions,start=1):
         desc=t.get("description",f"Transaction #{i} (No description)")
+        #missing keys resets to false to allow for check of the next transaction
+        has_missing_keys=False
 
         #Check for missing keys
         for key in transaction_keys:
@@ -70,6 +80,11 @@ def validate_transaction(transactions):
         #Skips further checks on this transaction if KEY is missing
         if has_missing_keys:
             continue
+
+        if not isinstance(t["description"],str)or not t["description"].strip():
+            errors.append(
+                f"-Invalid or empty description in transaction #{i}."
+            )
 
         if "date" in t:
             if type(t["date"])!=str:
@@ -92,7 +107,7 @@ def validate_transaction(transactions):
         if "type" in t:
             if t["type"] not in ("expense","revenue"):
                 errors.append(
-                    f"-Invalid type '{t['type']}' in '{desc}'. Expected either ."
+                    f"-Invalid type '{t['type']}' in '{desc}'. Expected either 'expense' or 'revenue' ."
                 )
         if "amount" in t:
             if type(t["amount"]) not in (int,float):
@@ -232,6 +247,47 @@ def analyze_transactions(transactions):
             }
 
 
+print("Enter new transactions (leave company name empty to stop): \n")
+
+while True:
+    company=input("Input company name: ").strip().lower()
+    if not company:
+        break
+
+    if company not in companies:
+        print("Company doesn't exist! Try again. \n")
+        continue
+
+    date=input("Input the date (YYYY-MM-DD):").strip()
+    description=input("Input the description: ").strip()
+    amount=input("Input the amount:").strip()
+    trans_type=input("Input the type (revenue/expense):").strip().lower()
+
+    #Convert amount to number if possible
+    try:
+        amount=float(amount)
+    except ValueError:
+        pass #Leave as string so the validator can catch it later
+
+
+    details={
+        "date":date,
+        "description":description,
+        "amount":amount,
+        #using "trans_type" rather than "type"
+        "type":trans_type
+    }
+    #append to the correct list (i.e based on company name)
+    if validate_transaction([details]):
+        companies[company].append(details)
+        print("Transaction added successfully \n")
+    else:
+        print("Transaction not added. Please correct the errors. \n")
+
+
+
+
+
 user_choice = input("Please input the company name:").strip().lower()
 period = input("Input the period (YYYY-MM):").strip().lower()
 
@@ -251,7 +307,7 @@ if comp is not None:
                 print(
                     f"{individual_transaction['date']} | {individual_transaction['description']} | {individual_transaction['amount']:,.2f} | {individual_transaction['type']}")
             analysis = analyze_transactions(filtered_transactions)
-            if analysis is False:
+            if analysis is not False:
                 if analysis['profit margin'] == "Undefined":
                     margin_text = "Undefined"
                 else:
@@ -263,6 +319,18 @@ if comp is not None:
 
 else:
     print("Company selected doesn't exist!")
+
+
+
+
+
+
+
+
+
+
+
+
 
 # if user_choice=="1" or user_choice=="company1":
 #     comp=company1
