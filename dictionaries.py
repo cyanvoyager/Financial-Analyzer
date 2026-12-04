@@ -55,7 +55,49 @@ companies = {
     "company 3": company3,
     "1": company1,
     "2": company2,
+    "3":company3
 }
+
+def get_valid_date():
+    #Keep asking until a valid date is entered
+    while True:
+        date_str=input("Input the date").strip()
+        try:
+            parsed=datetime.strptime(date_str, "%Y-%m-%d")
+            if parsed.strftime("%Y-%m-%d")==date_str:
+                return date_str
+            else:
+                print("Please use the correct format [YYYY-MM-DD]")
+        except ValueError:
+            print("Invalid date. Please use format YYYY-MM-DD")
+
+def get_valid_description():
+    while True:
+        desc=input("Input the description: ").strip()
+        if desc:
+            return desc
+        print("Description cant be empty.")
+def get_valid_amount():
+    while True:
+        amount_str=input("Please input the amount: ").strip()
+        try:
+            #convert string to float
+            amount=float(amount_str)
+            if amount>0:
+                return amount
+            else:
+                print("Amount must be greater than zero.")
+        except ValueError:
+            print("Amount must be a number")
+
+def get_valid_type():
+    while True:
+        t=input("Input the type (revenue/expense):").strip().lower()
+        if t in ("revenue","expense"):
+            return t
+        print("Type must be either 'revenue' or 'expense'")
+
+print("Enter new transactions (leave company name empty to finish):\n")
 
 
 
@@ -249,6 +291,7 @@ def analyze_transactions(transactions):
 
 print("Enter new transactions (leave company name empty to stop): \n")
 
+#Input functionality
 while True:
     company=input("Input company name: ").strip().lower()
     if not company:
@@ -258,16 +301,16 @@ while True:
         print("Company doesn't exist! Try again. \n")
         continue
 
-    date=input("Input the date (YYYY-MM-DD):").strip()
-    description=input("Input the description: ").strip()
-    amount=input("Input the amount:").strip()
-    trans_type=input("Input the type (revenue/expense):").strip().lower()
+    date=get_valid_date()
+    description=get_valid_description()
+    amount=get_valid_amount()
+    trans_type=get_valid_type()
 
-    #Convert amount to number if possible
-    try:
-        amount=float(amount)
-    except ValueError:
-        pass #Leave as string so the validator can catch it later
+    # #Convert amount to number if possible
+    # try:
+    #     amount=float(amount)
+    # except ValueError:
+    #     pass #Leave as string so the validator can catch it later
 
 
     details={
@@ -277,12 +320,19 @@ while True:
         #using "trans_type" rather than "type"
         "type":trans_type
     }
+
+
     #append to the correct list (i.e based on company name)
-    if validate_transaction([details]):
-        companies[company].append(details)
-        print("Transaction added successfully \n")
-    else:
-        print("Transaction not added. Please correct the errors. \n")
+
+    companies[company].append(details)
+    print("Transaction added successfully!! \n")
+
+    # if validate_transaction([details]):
+    #     companies[company].append(details)
+    #     print("Transaction added successfully \n")
+    # else:
+    #     print("Transaction not added. Please correct the errors. \n")
+
 
 
 
