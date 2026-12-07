@@ -97,7 +97,6 @@ def get_valid_type():
             return t
         print("Type must be either 'revenue' or 'expense'")
 
-print("Enter new transactions (leave company name empty to finish):\n")
 
 
 
@@ -324,8 +323,12 @@ while True:
 
     #append to the correct list (i.e based on company name)
 
-    companies[company].append(details)
-    print("Transaction added successfully!! \n")
+
+    if validate_transaction([details]):
+        companies[company].append(details)
+        print("Transaction added successfully!! \n")
+    else:
+        print("Transaction not added. Please correct the errors.\n")
 
     # if validate_transaction([details]):
     #     companies[company].append(details)
