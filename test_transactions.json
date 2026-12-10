@@ -1,0 +1,14 @@
+[
+    {
+        "date": "2026-12-01",
+        "description": "Office rent",
+        "amount": 25000.0,
+        "type": "expense"
+    },
+    {
+        "date": "2026-12-02",
+        "description": "Client payment",
+        "amount": 80000.0,
+        "type": "revenue"
+    }
+]

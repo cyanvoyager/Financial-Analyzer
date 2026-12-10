@@ -10,6 +10,43 @@
 
 
 from datetime import datetime
+from pathlib import Path
+
+import json
+
+#locate the folder containing the python script, so the data folder isn't dependent on where you launch VS code
+#__file__ path to the Python file currently running
+#resolve creates an absolute path from a drive/root directory
+#.parent gets the directory containing the file itself
+#/"data"- adds a folder named data to that directory
+
+DATA_DIR=Path(__file__).resolve().parent/"data"
+#creates the folder (in that directory) if it doesn't exist
+DATA_DIR.mkdir(exist_ok=True)
+
+#Match company names and aliases to their JSON files
+COMPANY_FILES={
+    "company1":"company1.json",
+    "company 1":"company1.json",
+    "1":"company1.json",
+    "company 2": "company2.json",
+    "company2": "company2.json",
+    "2": "company2.json",
+    "company 3": "company3.json",
+    "company3": "company3.json",
+    "3": "company3.json",
+
+}
+
+
+def save_company_transactions(company_name):
+    #path in which this function will save the files
+    file_path=DATA_DIR/COMPANY_FILES[company_name]
+
+    with open(file_path,"w",encoding="utf-8")as file:
+        json.dump(companies[company_name],file,indent=4)
+
+
 
 
 company1 = [
@@ -45,6 +82,24 @@ company2 = [
 ]
 
 company3=[]
+
+company4 = [
+    {
+        "date": "2026-12-01",
+        "description": "Office rent",
+        "amount": 25000.0,
+        "type": "expense"
+    },
+    {
+        "date": "2026-12-02",
+        "description": "Client payment",
+        "amount": 80000.0,
+        "type": "revenue"
+    }
+]
+
+with open ("test_transactions.json","w")as file:
+    json.dump(company4,file,indent=4)
 
 companies = {
     "company 1": company1,
@@ -326,6 +381,8 @@ while True:
 
     if validate_transaction([details]):
         companies[company].append(details)
+        #Using JSON to save the company details to the "data" folder
+        save_company_transactions(company)
         print("Transaction added successfully!! \n")
     else:
         print("Transaction not added. Please correct the errors.\n")
